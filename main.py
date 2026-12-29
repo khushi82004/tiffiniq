@@ -32,6 +32,10 @@ with Session(engine) as s:
         s.add(User(username="admin", password=hash_pw(pw), role="admin")); s.commit()
         print(f"\n*** First run. Login: admin / {pw} ***\n", flush=True)
 
+if os.getenv("ADMIN_PASSWORD"):
+    with Session(engine) as s:
+        s.merge(User(username="admin", password=hash_pw(os.getenv("ADMIN_PASSWORD")), role="admin"))
+        s.commit()
 app = FastAPI(title="TiffinIQ")
 
 class Login(BaseModel):
@@ -99,3 +103,4 @@ def home():
 @app.get("/dashboard")
 def dashboard():
     return FileResponse("static/dashboard.html")
+
